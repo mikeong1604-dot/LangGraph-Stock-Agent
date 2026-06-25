@@ -12,6 +12,46 @@ This project solves that by building a **supervisor-driven agentic system** wher
 
 ---
 
+## What You Will Learn From This Project
+
+This codebase is a practical reference for anyone learning to build production-grade multi-agent AI systems. Reading through it, you will understand:
+
+- **How to structure a LangGraph workflow** — defining a shared `TypedDict` state, registering nodes, and wiring conditional edges so agents route dynamically instead of following a fixed sequence
+- **How to implement the supervisor pattern** — using an LLM as a router that reads accumulated context and decides which specialist to invoke next, rather than hardcoding execution order
+- **How to write safe LangGraph nodes** — returning partial state updates (not mutating state directly), using reducers like `add_messages` and `merge_dicts` so multiple agents can write to shared state without overwriting each other
+- **How to expose Python functions as LangChain tools** — using the `@tool` decorator so ReAct agents can call external APIs and local data sources
+- **How to handle failures gracefully** — catching exceptions at the node level so a single agent crash does not kill the entire graph run
+- **How to enforce structured LLM output** — constraining the supervisor to return JSON so its decisions are parseable, auditable, and testable
+
+---
+
+## How to Use This Code
+
+**Run the full multi-agent pipeline**
+
+`python scripts/test_supervisor_agent.py` — runs a complete research question through the supervisor and all relevant specialists end-to-end.
+
+**Test individual agents in isolation**
+
+`python scripts/test_market_agent.py` — live price lookup via yfinance
+
+`python scripts/test_fundamental_agent.py` — CSV fundamentals lookup
+
+`python scripts/test_risk_agent.py` — volatility and concentration analysis
+
+**Test error handling**
+
+`python scripts/test_failure.py` — invalid ticker input, verifies graceful degradation
+
+**Add a new specialist agent**
+1. Create `src/agents/your_agent.py` with a `build_your_agent()` function
+2. Create `src/tools/your_tools.py` with `@tool`-decorated functions
+3. Register the node in `src/graph.py`: `graph.add_node("your_agent", make_specialist_node(your_agent, "your_agent"))`
+4. Add the return edge: `graph.add_edge("your_agent", "supervisor")`
+5. Add it to the conditional edges map and update the supervisor prompt
+
+---
+
 ## Key Features
 
 - **LLM-driven orchestration** — Supervisor agent dynamically decides routing at runtime, not at design time
@@ -25,40 +65,24 @@ This project solves that by building a **supervisor-driven agentic system** wher
 ---
 
 ## Architecture
+                       ┌──────────────────────────┐
+                       │       User Question      │
+                       └──────────────┬───────────┘
+                                      │
+                                      ▼
+             ┌────────────────────────────────────────┐
+    ┌───────►│             SUPERVISOR                 ├──► Supervisor decides END
+    │        │          (Claude Sonnet)               │                │
+    │        └──────┬──────────────┬──────────┬───────┘                ▼
+    │               │              │          │                  ┌──────────┐
+    │               ▼              ▼          ▼                  │   END    │
+    │         ┌──────────┐  ┌──────────┐  ┌──────────┐           └────┬─────┘
+    │         │  Market  │  │  Fund.   │  │   Risk   │                │
+    │         └─────┬────┘  └─────┬────┘  └────┬─────┘                ▼
+    │               │              │           │               Final answer
+    └───────────────┴──────────────┴───────────┘               returned to user
 
-```
-                        ┌─────────────────────────────────┐
-                        │         User Question            │
-                        └────────────────┬────────────────┘
-                                         │
-                                         ▼
-                              ┌──────────────────┐
-                         ┌───▶│    SUPERVISOR    │◀───┐
-                         │    │  (Claude Sonnet) │    │
-                         │    └────────┬─────────┘    │
-                         │             │               │
-                         │    Decides next agent       │
-                         │             │               │
-                         │    ┌────────┼────────┐      │
-                         │    ▼        ▼        ▼      │
-                         │  ┌──────┐ ┌────┐ ┌──────┐  │
-                         │  │Market│ │Fund│ │ Risk │  │
-                         │  │Agent │ │amentals│Agent│  │
-                         │  └──┬───┘ └──┬─┘ └──┬───┘  │
-                         │     │        │       │      │
-                         └─────┴────────┴───────┘      │
-                                    All specialists      │
-                                    route back to        │
-                                    supervisor ──────────┘
-                                         │
-                                    Supervisor
-                                    decides END
-                                         │
-                                         ▼
-                                  ┌─────────────┐
-                                  │ Final Answer │
-                                  └─────────────┘
-```
+    * All specialists route back to supervisor
 
 **Key insight:** Every specialist routes back to the supervisor after running. The supervisor sees the accumulated outputs and decides whether to call another specialist or terminate — this is what makes the routing *adaptive*.
 
