@@ -1,0 +1,11 @@
+ticker,company_name,sector,market_cap_sgd_billions,pe_ratio,dividend_yield_pct,revenue_growth_pct
+AAPL,Apple Inc,Technology,4215.3,32.1,0.5,8.1
+MSFT,Microsoft Corporation,Technology,4050.7,36.4,0.7,16.3
+NVDA,NVIDIA Corporation,Technology,3780.2,55.8,0.0,122.4
+GOOGL,Alphabet Inc,Technology,2680.5,26.7,0.0,14.9
+META,Meta Platforms,Technology,1780.4,28.3,0.0,22.1
+AMZN,Amazon.com Inc,Technology,2510.6,42.1,0.0,11.8
+TSLA,Tesla Inc,Technology,1120.3,68.4,0.0,19.2
+C68.SI,CapitaLand Investment,Real Estate,14.2,18.5,4.3,7.8
+ME8U.SI,Mapletree Logistics Trust,Real Estate,8.6,0,6.8,5.1
+A17U.SI,Ascendas REIT,Real Estate,11.3,0,5.6,4.9

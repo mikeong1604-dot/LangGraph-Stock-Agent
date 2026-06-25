@@ -1,0 +1,11 @@
+ticker,company_name,sector,market_cap_sgd_billions,pe_ratio,dividend_yield_pct,revenue_growth_pct
+XOM,Exxon Mobil,Energy,658.4,14.2,3.5,7.8
+CVX,Chevron Corporation,Energy,312.7,13.8,4.2,2.1
+COP,ConocoPhillips,Energy,145.2,12.6,1.9,9.4
+BKR,Baker Hughes,Energy,56.3,18.4,2.8,14.2
+SLB,SLB (Schlumberger),Energy,85.6,16.3,2.5,12.7
+WMT,Walmart Inc,Consumer Staples,868.3,38.2,1.1,6.1
+PG,Procter & Gamble,Consumer Staples,412.5,28.4,2.4,3.7
+KO,Coca-Cola Company,Consumer Staples,315.8,24.7,3.1,2.8
+F34.SI,Wilmar International,Consumer Staples,19.2,12.3,3.6,4.1
+V03.SI,Venture Corporation,Manufacturing,2.8,16.4,5.2,-3.1
